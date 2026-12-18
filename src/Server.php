@@ -35,22 +35,10 @@ class Server
     public const ERROR_PUT_NON_EXISTING_RESOURCE = self::ERROR_PATH_DOES_NOT_EXIST . '. Can not "PUT" non-existing resource. Use "POST" instead';
     public const ERROR_UNKNOWN_HTTP_METHOD = 'Unknown or unsupported HTTP METHOD "%s"';
 
-    private const QUERY_PARAM_HTTP_METHOD = 'http-method';
-
     private const NOTIFICATION_TYPE_CREATE = "Create";
     private const NOTIFICATION_TYPE_UPDATE = "Update";
     private const NOTIFICATION_TYPE_DELETE = "Delete";
 
-    /** @var string[] */
-    private $availableMethods = [
-        'DELETE',
-        'GET',
-        'HEAD',
-        'OPTIONS',
-        'PATCH',
-        'POST',
-        'PUT',
-    ];
     /** @var string */
     private $basePath;
     /** @var string */
@@ -139,7 +127,7 @@ class Server
             $path = $this->lockedPath;
         }
 
-        $method = $this->getRequestMethod($request);
+        $method = $request->getMethod();
 
         $contents = $request->getBody()->getContents();
 
@@ -150,22 +138,6 @@ class Server
     }
 
     ////////////////////////////// UTILITY METHODS \\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
-    private function getRequestMethod(Request $request): string
-    {
-        $method = $request->getMethod();
-
-        $queryParams = $request->getQueryParams();
-
-        if (
-            array_key_exists(self::QUERY_PARAM_HTTP_METHOD, $queryParams)
-            && in_array(strtoupper($queryParams[self::QUERY_PARAM_HTTP_METHOD]), $this->availableMethods, true)
-        ) {
-            $method = strtoupper($queryParams[self::QUERY_PARAM_HTTP_METHOD]);
-        }
-
-        return $method;
-    }
 
     private function handle(string $method, string $path, $contents, $request): Response
     {

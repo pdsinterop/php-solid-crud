@@ -211,6 +211,33 @@ class ServerTest extends TestCase
         $this->assertEquals(self::MOCK_PATH . $expected, $actual);
     }
 
+    /**
+     * @testdox Server should use the request method, not an http-method query parameter
+     *
+     * @covers ::respondToRequest
+     */
+    public function testRespondToRequestIgnoresHttpMethodQueryParameter()
+    {
+        // Arrange
+        $mockFileSystem = $this->getMockBuilder(FilesystemOperator::class)->getMock();
+        $mockAdapter = $this->getMockBuilder(FilesystemAdapter::class)->getMock();
+        $mockGraph = $this->getMockBuilder(Graph::class)->getMock();
+
+        $request = $this->createRequest('CONNECT')->withQueryParams(['http-method' => 'DELETE']);
+
+        $mockFileSystem->expects($this->never())->method('delete');
+        $mockFileSystem->expects($this->never())->method('deleteDirectory');
+
+        $server = new Server($mockFileSystem, $mockAdapter, new Response(), $mockGraph);
+
+        // Assert
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Unknown or unsupported HTTP METHOD "CONNECT"');
+
+        // Act
+        $server->respondToRequest($request);
+    }
+
     /////////////////////////////// DATAPROVIDERS \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     public static function provideSlugs()
